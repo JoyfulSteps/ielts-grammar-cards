@@ -81,6 +81,22 @@ button:hover, .btn:hover { background: var(--tint); }
 .tags { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px; }
 .tags a { font-size: 11.5px; color: var(--soft); text-decoration: none; border: 1px solid var(--hair); border-radius: 10px; padding: 0 7px; }
 .tags a:hover { color: var(--accent); border-color: var(--accent); }
+/* ---------- lines from the Minh stories (web only) ---------- */
+.minh { margin-top: 9px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.mh { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+.mhint { display: none; font-size: 11.5px; color: var(--soft); }
+.gaps .mhint { display: inline; }
+.minh ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.mx { margin: 0 0 6px; padding: 4px 8px 5px; border-left: 3px solid var(--line); background: var(--tint); border-radius: 0 6px 6px 0; cursor: pointer; overflow-wrap: anywhere; }
+.mx .case { display: block; font-size: 11px; font-weight: 700; color: var(--soft); }
+.mx .ms { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 1.04em; line-height: 1.5; }
+.mx .src { display: block; font-size: 11.5px; color: var(--soft); margin-top: 1px; }
+.mx .src a { color: var(--accent); text-decoration: none; }
+.gap { font-weight: 700; color: var(--accent); }
+.gap.z { color: var(--soft); font-weight: 400; }
+.gaps .mx:not(.shown) .gap { display: inline-block; width: 2.4em; height: 1.1em; vertical-align: -0.2em; overflow: hidden; color: transparent; border-bottom: 2px solid var(--soft); }
+.gaps .mx:not(.shown) .case { display: none; } /* the label names the rule, so it would give the answer away */
+.gaps .mx.shown .gap { background: var(--mark); border-radius: 3px; padding: 0 2px; }
 .close { display: flex; width: 100%; justify-content: center; margin-top: 7px; min-height: 28px; padding: 2px 8px; font-size: 12.5px; color: var(--soft); border-style: dashed; }
 
 /* ---------- results / my cards ---------- */

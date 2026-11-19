@@ -89,7 +89,7 @@
       key: " " + norm(plain(c.a)) + " ",
       tags: c.tags.map((t) => norm(t)),
       tagText: " " + norm(c.tags.join(" ")) + " ",
-      body: " " + norm(plain(c.b)) + " ",
+      body: " " + norm(plain(c.b) + " " + (c.m || []).map((x) => plain(x.s)).join(" ")) + " ",
     }));
     const byId = new Map(data.cards.map((c, i) => [c.id, i]));
     const lessonOf = new Map(data.lessons.map((l, i) => [l.n, i]));

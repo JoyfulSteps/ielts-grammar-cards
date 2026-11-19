@@ -21,6 +21,7 @@
   let showAll = store.get("backAll", false);
   let extra = store.get("extra", false);
   let textSize = store.get("size", 15);
+  let hideGaps = store.get("gaps", true);
   let mine = store.get("mine", {}); // card id → { n: times wrong, first, last }
   const opened = new Set();
   const closed = new Set();
@@ -42,7 +43,15 @@
       `<button type="button" class="flip" data-a="flip">Show back ▾</button>` +
       `<div class="back"${open ? "" : " hidden"}></div></article>`;
   }
-  const backHtml = (c) => c.b +
+  // Lines from the Minh stories (web only, from _web/minh/*.md). Bold words are hidden until tapped when "gaps" is on.
+  const STORY = "https://joyfulsteps.github.io/word-stories/#";
+  const minhHtml = (c) => !c.m ? "" :
+    `<div class="minh"><div class="mh"><span class="lbl">In Minh's story</span><span class="mhint">Tap a line to show the hidden words</span></div><ul>` +
+    c.m.map((x) => `<li class="mx" data-a="mx"><span class="case">${x.k}</span><span class="ms">${x.s}</span><span class="src">` +
+      (x.nw ? `<i>New sentence${x.id ? ", based on" : " (not in the stories)"}</i> ` : "") +
+      (x.id ? `<a href="${STORY}${x.id}" target="_blank" rel="noopener" data-a="ext">${x.id}${x.t ? " · " + esc(x.t) : ""} ↗</a>` : "") +
+      `</span></li>`).join("") + `</ul></div>`;
+  const backHtml = (c) => c.b + minhHtml(c) +
     (c.tags.length ? `<div class="tags">${c.tags.map((t) => `<a href="#q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>` : "") +
     `<button type="button" class="close" data-a="flip">Hide back ▴</button>`;
 
@@ -265,7 +274,9 @@
     .replace(/<\/(p|li|div|tr|pre|blockquote)>|<br>/g, "\n").replace(/<\/t[dh]>/g, " | ")
     .replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
     .replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
-  const cardText = (c) => `${c.id} (${c.st})\n${toText(c.f)}\nKey: ${toText(c.a)}\n${toText(c.b)}`;
+  const minhText = (c) => !c.m ? "" : "\nIn Minh's story:\n" +
+    c.m.map((x) => `- ${toText(x.k)}: ${toText(x.s)}${x.nw ? " (new sentence)" : ""}${x.id ? ` (${x.id})` : ""}`).join("\n");
+  const cardText = (c) => `${c.id} (${c.st})\n${toText(c.f)}\nKey: ${toText(c.a)}\n${toText(c.b)}${minhText(c)}`;
   async function copy(text, done) {
     try { await navigator.clipboard.writeText(text); toast(done); return; } catch { /* fall back below */ }
     const t = document.createElement("textarea");
@@ -293,6 +304,8 @@
         break;
       }
       case "go": ev.preventDefault(); go(cards[i].id); break;
+      case "mx": if (!String(getSelection?.() || "")) a.classList.toggle("shown"); break;
+      case "ext": break; // story link: let the browser open it
       case "star": {
         const id = cards[i].id;
         const m = mine[id] || { n: 0, first: today() };
@@ -367,6 +380,8 @@
   $("gear").addEventListener("click", () => $("settings").showModal());
   $("sizeDown").addEventListener("click", () => { textSize = Math.max(12, textSize - 1); store.set("size", textSize); applySize(); });
   $("sizeUp").addEventListener("click", () => { textSize = Math.min(22, textSize + 1); store.set("size", textSize); applySize(); });
+  function applyGaps() { document.body.classList.toggle("gaps", hideGaps); }
+  $("setGaps").addEventListener("change", (ev) => { hideGaps = ev.target.checked; store.set("gaps", hideGaps); applyGaps(); });
   $("setExtra").addEventListener("change", (ev) => {
     extra = ev.target.checked;
     store.set("extra", extra);
@@ -388,6 +403,8 @@
 
   // ---------- start ----------
   applySize();
+  applyGaps();
+  $("setGaps").checked = hideGaps;
   $("setExtra").checked = extra;
   $("backAll").setAttribute("aria-pressed", String(showAll));
   $("setBack").checked = showAll;
