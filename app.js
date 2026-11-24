@@ -50,7 +50,7 @@
     `<div class="minh"><div class="mh"><span class="lbl">In Minh's story</span><span class="mhint">Tap a line to show the hidden words</span></div><ul>` +
     c.m.map((x) => `<li class="mx" data-a="mx"><span class="case">${x.k}</span><span class="ms">${x.s}</span><span class="src">` +
       (x.nw ? `<i>New sentence${x.id ? ", based on" : " (not in the stories)"}</i> ` : "") +
-      (x.id ? `<a href="${STORY}${x.id}${x.n ? "?s=" + x.n : ""}" target="_blank" rel="noopener" data-a="ext">${x.id}${x.t ? " · " + esc(x.t) : ""} ↗</a>` : "") +
+      (x.id ? `<a href="${STORY}${x.id}${x.n ? "?s=" + x.n : ""}" target="_blank" rel="noopener" data-a="ext" data-win="gram_story">${x.id}${x.t ? " · " + esc(x.t) : ""} ↗</a>` : "") +
       `</span></li>`).join("") + `</ul></div>`;
   const backHtml = (c) => c.b + minhHtml(c) +
     (c.tags.length ? `<div class="tags">${c.tags.map((t) => `<a href="#q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>` : "") +
@@ -289,6 +289,19 @@
     toast(ok ? done : "Couldn't copy");
   }
 
+  // ---------- links to other sites ----------
+  // Same as the dictionary: on a computer the story (or dictionary) opens in one small window on the right, reused by
+  // the next link, so the card stays in view; on a phone target=_blank opens a new tab as usual.
+  const wide = () => window.matchMedia("(min-width: 760px) and (hover: hover)").matches;
+  function openExternal(ev, a) {
+    if (!wide() || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;   // Ctrl/Shift-click: the browser's own new tab
+    ev.preventDefault();
+    const w = Math.min(980, screen.availWidth - 80);
+    const h = Math.min(860, screen.availHeight - 80);
+    const win = window.open(a.href, a.dataset.win || "gram_ext", `popup=yes,width=${w},height=${h},left=${screen.availWidth - w - 20},top=40`);
+    if (win) win.focus(); else window.open(a.href, "_blank", "noopener");
+  }
+
   // ---------- clicks ----------
   document.addEventListener("click", (ev) => {
     const a = ev.target.closest("[data-a]");
@@ -306,7 +319,7 @@
       }
       case "go": ev.preventDefault(); go(cards[i].id); break;
       case "mx": if (!String(getSelection?.() || "")) a.classList.toggle("shown"); break;
-      case "ext": break; // story link: let the browser open it
+      case "ext": openExternal(ev, a); break; // computer: a window beside this one; phone: a new tab
       case "star": {
         const id = cards[i].id;
         const m = mine[id] || { n: 0, first: today() };
