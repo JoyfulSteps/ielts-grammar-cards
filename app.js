@@ -44,12 +44,13 @@
       `<div class="back"${open ? "" : " hidden"}></div></article>`;
   }
   // Lines from the Minh stories (web only, from _web/minh/*.md). Bold words are hidden until tapped when "gaps" is on.
+  // x.n = sentence number(s) from stories.json: the link opens the story at that sentence and marks it (#W02-1?s=17).
   const STORY = "https://joyfulsteps.github.io/word-stories/#";
   const minhHtml = (c) => !c.m ? "" :
     `<div class="minh"><div class="mh"><span class="lbl">In Minh's story</span><span class="mhint">Tap a line to show the hidden words</span></div><ul>` +
     c.m.map((x) => `<li class="mx" data-a="mx"><span class="case">${x.k}</span><span class="ms">${x.s}</span><span class="src">` +
       (x.nw ? `<i>New sentence${x.id ? ", based on" : " (not in the stories)"}</i> ` : "") +
-      (x.id ? `<a href="${STORY}${x.id}" target="_blank" rel="noopener" data-a="ext">${x.id}${x.t ? " · " + esc(x.t) : ""} ↗</a>` : "") +
+      (x.id ? `<a href="${STORY}${x.id}${x.n ? "?s=" + x.n : ""}" target="_blank" rel="noopener" data-a="ext">${x.id}${x.t ? " · " + esc(x.t) : ""} ↗</a>` : "") +
       `</span></li>`).join("") + `</ul></div>`;
   const backHtml = (c) => c.b + minhHtml(c) +
     (c.tags.length ? `<div class="tags">${c.tags.map((t) => `<a href="#q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>` : "") +
