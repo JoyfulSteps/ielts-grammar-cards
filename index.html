@@ -81,6 +81,7 @@
   <button id="gear" class="icon" type="button" aria-label="Settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
 </header>
 
+<div id="phnote" class="phnote" hidden></div>
 <main id="book" aria-label="Cards in book order"></main>
 <section id="results" aria-live="polite" hidden></section>
 
@@ -101,6 +102,7 @@
     <div class="row"><label class="grow"><input id="setBack" type="checkbox"> Show the back of every card</label></div>
     <div class="row"><label class="grow"><input id="setGaps" type="checkbox"> Hide the grammar words in Minh's story lines (tap a line to show)</label></div>
     <div class="row"><label class="grow"><input id="setExtra" type="checkbox"> Also show C, D, G cards (not on paper)</label></div>
+    <div class="row"><span class="grow">Phrases</span><select id="setPh" aria-label="Lọc theo Phrases"><option value="all">Mọi thẻ</option><option value="yes">Có trong Phrases</option><option value="no">Chưa có trong Phrases</option></select></div>
     <p class="fine">A = rule · B = term · E = sentence pattern · F = decision tree · C = Vietnamese trap · D = speaking drill · G = exam strategy.</p>
     <h3>Other</h3>
     <div class="row wrap"><a class="btn" href="https://joyfulsteps.github.io/english-words-dictionary/" target="_blank" rel="noopener" data-a="ext" data-win="gram_dict">Words dictionary ↗</a></div>
