@@ -52,7 +52,14 @@
       (x.nw ? `<i>New sentence${x.id ? ", based on" : " (not in the stories)"}</i> ` : "") +
       (x.id ? `<a href="${STORY}${x.id}${x.n ? "?s=" + x.n : ""}" target="_blank" rel="noopener" data-a="ext" data-win="gram_story">${x.id}${x.t ? " · " + esc(x.t) : ""} ↗</a>` : "") +
       `</span></li>`).join("") + `</ul></div>`;
-  const backHtml = (c) => c.b + minhHtml(c) +
+  // The phrases on the Phrases page that come from this card (ph, filled in at build time). A tap opens that phrase there.
+  const PHRASES = "https://joyfulsteps.github.io/english-phrases/dict/#p=";
+  const PH_SHOW = 6;
+  const phrHtml = (c, all) => !c.ph ? "" :
+    `<div class="phr"><span class="lbl">Trong Phrases</span>` +
+    (all ? c.ph : c.ph.slice(0, PH_SHOW)).map(([id, p]) => `<a href="${PHRASES}${encodeURIComponent(id)}" target="_blank" rel="noopener" data-a="ext" data-win="ws_phrases">${esc(p)}</a>`).join(" · ") +
+    (!all && c.ph.length > PH_SHOW ? ` <button type="button" class="phmore" data-a="phmore">+${c.ph.length - PH_SHOW} nữa</button>` : "") + `</div>`;
+  const backHtml = (c, all) => c.b + minhHtml(c) + phrHtml(c, all) +
     (c.tags.length ? `<div class="tags">${c.tags.map((t) => `<a href="#q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>` : "") +
     `<button type="button" class="close" data-a="flip">Hide back ▴</button>`;
 
@@ -391,6 +398,7 @@
         break;
       }
       case "go": ev.preventDefault(); go(cards[i].id); break;
+      case "phmore": el.querySelector(".back").innerHTML = backHtml(cards[i], true); break;
       case "mx": if (!String(getSelection?.() || "")) a.classList.toggle("shown"); break;
       case "ext": openExternal(ev, a); break; // computer: a window beside this one; phone: a new tab
       case "star": {
