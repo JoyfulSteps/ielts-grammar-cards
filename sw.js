@@ -1,5 +1,5 @@
-// Offline support. 08e3d687dc is filled in by build_site.py, so each build refreshes the cached files.
-const BUILD = "08e3d687dc";
+// Offline support. aa2c61547d is filled in by build_site.py, so each build refreshes the cached files.
+const BUILD = "aa2c61547d";
 const APP_CACHE = "gram-app-" + BUILD;
 const APP_FILES = ["./", "index.html", "app.css", "app.js", "search.js", "data.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
