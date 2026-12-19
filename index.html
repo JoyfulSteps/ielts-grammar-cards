@@ -64,6 +64,7 @@
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 0 1-1.7 1l-.3 2h-4l-.3-2a7 7 0 0 1-1.7-1l-1.9.7-2-3.4 1.6-1.2a7 7 0 0 1 0-2L3 10.3l2-3.4 1.9.7a7 7 0 0 1 1.7-1l.3-2h4l.3 2a7 7 0 0 1 1.7 1l1.9-.7 2 3.4-1.6 1.2a7 7 0 0 1 0 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 5.5v-1a1.5 1.5 0 0 0-1.5-1.5H6a1.5 1.5 0 0 0-1.5 1.5V14A1.5 1.5 0 0 0 6 15.5h1" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -100,10 +101,13 @@
     <div class="row"><span class="grow">Theme</span><span class="seg" role="group" aria-label="Theme"><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></span></div>
     <div class="row"><span class="grow">Text size</span><button id="sizeDown" type="button" aria-label="Smaller text">A−</button><button id="sizeUp" type="button" aria-label="Larger text">A+</button></div>
     <div class="row"><label class="grow"><input id="setBack" type="checkbox"> Show the back of every card</label></div>
-    <div class="row"><label class="grow"><input id="setGaps" type="checkbox"> Hide the grammar words in Minh's story lines (tap a line to show)</label></div>
     <div class="row"><label class="grow"><input id="setExtra" type="checkbox"> Also show C, D, G cards (not on paper)</label></div>
     <div class="row"><span class="grow">Phrases</span><select id="setPh" aria-label="Lọc theo Phrases"><option value="all">Mọi thẻ</option><option value="yes">Có trong Phrases</option><option value="no">Chưa có trong Phrases</option></select></div>
     <p class="fine">A = rule · B = term · E = sentence pattern · F = decision tree · C = Vietnamese trap · D = speaking drill · G = exam strategy.</p>
+    <h3>Extras on each card (not on paper)</h3>
+    <div class="row"><label class="grow"><input id="setMinh" type="checkbox"> Minh's story lines, with links to the stories</label></div>
+    <div class="row sub"><label class="grow"><input id="setGaps" type="checkbox"> Hide the grammar words in them (tap a line to show)</label></div>
+    <div class="row"><label class="grow"><input id="setLinks" type="checkbox"> Phrases links and #tags</label></div>
     <h3>Other</h3>
     <div class="row wrap"><a class="btn" href="https://joyfulsteps.github.io/english-words-dictionary/" target="_blank" rel="noopener" data-a="ext" data-win="gram_dict">Words dictionary ↗</a></div>
     <p class="fine">Cards are AI-written study notes. <span id="build"></span></p>

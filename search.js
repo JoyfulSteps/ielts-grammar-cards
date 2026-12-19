@@ -82,14 +82,16 @@
     return { week: m[1] ? +m[1] : null, lesson: +m[2], type: m[3] ? m[3].toUpperCase() : null, num: m[4] ? +m[4] : null };
   }
 
-  function createIndex(data) {
+  // opts.stories = false leaves the Minh lines out of the search (used while they are hidden on the cards).
+  function createIndex(data, opts = {}) {
+    const stories = opts.stories !== false;
     const lessonCode = data.lessons.map((l) => l.c);
     const rows = data.cards.map((c) => ({
       front: " " + norm(plain(c.f)) + " ",
       key: " " + norm(plain(c.a)) + " ",
       tags: c.tags.map((t) => norm(t)),
       tagText: " " + norm(c.tags.join(" ")) + " ",
-      body: " " + norm(plain(c.b) + " " + (c.m || []).map((x) => plain(x.s)).join(" ")) + " ",
+      body: " " + norm(plain(c.b) + " " + ((stories && c.m) || []).map((x) => plain(x.s)).join(" ")) + " ",
     }));
     const byId = new Map(data.cards.map((c, i) => [c.id, i]));
     const lessonOf = new Map(data.lessons.map((l, i) => [l.n, i]));

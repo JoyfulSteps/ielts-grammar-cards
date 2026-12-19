@@ -12,7 +12,6 @@
   const cards = D.cards;
   const lessons = D.lessons;
   const byId = new Map(cards.map((c, i) => [c.id, i]));
-  const index = window.GramSearch.createIndex(D);
   const book = $("book");
   const results = $("results");
   const qBox = $("q");
@@ -23,7 +22,11 @@
   // Filter by the Phrases page (Settings): "yes" = only cards that have phrases there (ph), "no" = only cards that have none
   let phf = store.get("phf", "all");
   let textSize = store.get("size", 15);
+  // Extras that are not on the paper cards. Both start off, so a card on the phone is as short as the printed one.
+  let showMinh = store.get("minh", false);   // Minh's story lines + links to the stories
+  let showLinks = store.get("links", false); // Phrases links + #tags
   let hideGaps = store.get("gaps", true);
+  let index = window.GramSearch.createIndex(D, { stories: showMinh });
   let mine = store.get("mine", {}); // card id → { n: times wrong, first, last }
   const opened = new Set();
   const closed = new Set();
@@ -39,16 +42,16 @@
       `<div class="ch"><a class="cid" href="#${c.id}" data-a="go">${c.id}</a><span class="typ">${esc(c.st)}</span>` +
       `<span class="stars" title="Importance">${"⭐".repeat(c.s)}</span><span class="tools">` +
       `<button type="button" data-a="star" class="${m ? "on" : ""}" title="I got this wrong (+1)" aria-label="I got this wrong"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>${m ? m.n : ""}</button>` +
-      `<button type="button" data-a="copy" title="Copy this card" aria-label="Copy card"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button></span></div>` +
+      `<button type="button" data-a="copy" title="Copy this card" aria-label="Copy card"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button>` +
+      `<button type="button" class="flip" data-a="flip" title="Show or hide the back" aria-label="Back of the card" aria-expanded="${open}"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg></button></span></div>` +
       meta +
       `<div class="face" data-a="flip"><div class="front">${c.f}</div>${c.a ? `<div class="key"><span class="lbl">Key</span>${c.a}</div>` : ""}</div>` +
-      `<button type="button" class="flip" data-a="flip">Show back ▾</button>` +
       `<div class="back"${open ? "" : " hidden"}></div></article>`;
   }
   // Lines from the Minh stories (web only, from _web/minh/*.md). Bold words are hidden until tapped when "gaps" is on.
   // x.n = sentence number(s) from stories.json: the link opens the story at that sentence and marks it (#W02-1?s=17).
   const STORY = "https://joyfulsteps.github.io/word-stories/#";
-  const minhHtml = (c) => !c.m ? "" :
+  const minhHtml = (c) => !showMinh || !c.m ? "" :
     `<div class="minh"><div class="mh"><span class="lbl">In Minh's story</span><span class="mhint">Tap a line to show the hidden words</span></div><ul>` +
     c.m.map((x) => `<li class="mx" data-a="mx"><span class="case">${x.k}</span><span class="ms">${x.s}</span><span class="src">` +
       (x.nw ? `<i>New sentence${x.id ? ", based on" : " (not in the stories)"}</i> ` : "") +
@@ -57,21 +60,24 @@
   // The phrases on the Phrases page that come from this card (ph, filled in at build time). A tap opens that phrase there.
   const PHRASES = "https://joyfulsteps.github.io/english-phrases/dict/#p=";
   const PH_SHOW = 6;
-  const phrHtml = (c, all) => !c.ph ? "" :
+  const phrHtml = (c, all) => !showLinks || !c.ph ? "" :
     `<div class="phr"><span class="lbl">Trong Phrases</span>` +
     (all ? c.ph : c.ph.slice(0, PH_SHOW)).map(([id, p]) => `<a href="${PHRASES}${encodeURIComponent(id)}" target="_blank" rel="noopener" data-a="ext" data-win="ws_phrases">${esc(p)}</a>`).join(" · ") +
     (!all && c.ph.length > PH_SHOW ? ` <button type="button" class="phmore" data-a="phmore">+${c.ph.length - PH_SHOW} nữa</button>` : "") + `</div>`;
   const backHtml = (c, all) => c.b + minhHtml(c) + phrHtml(c, all) +
-    (c.tags.length ? `<div class="tags">${c.tags.map((t) => `<a href="#q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>` : "") +
-    `<button type="button" class="close" data-a="flip">Hide back ▴</button>`;
+    (showLinks && c.tags.length ? `<div class="tags">${c.tags.map((t) => `<a href="#q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>` : "");
 
   function fill(el) {
     const back = el.querySelector(".back");
     if (el.classList.contains("open") && !back.firstChild) back.innerHTML = backHtml(cards[+el.dataset.i]);
   }
-  function setOpen(el, open) {
+  function mark(el, open) {
     el.classList.toggle("open", open);
     el.querySelector(".back").hidden = !open;
+    el.querySelector(".flip").setAttribute("aria-expanded", String(open));
+  }
+  function setOpen(el, open) {
+    mark(el, open);
     if (open) fill(el);
   }
 
@@ -358,7 +364,7 @@
     .replace(/<\/(p|li|div|tr|pre|blockquote)>|<br>/g, "\n").replace(/<\/t[dh]>/g, " | ")
     .replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
     .replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
-  const minhText = (c) => !c.m ? "" : "\nIn Minh's story:\n" +
+  const minhText = (c) => !showMinh || !c.m ? "" : "\nIn Minh's story:\n" +
     c.m.map((x) => `- ${toText(x.k)}: ${toText(x.s)}${x.nw ? " (new sentence)" : ""}${x.id ? ` (${x.id})` : ""}`).join("\n");
   const cardText = (c) => `${c.id} (${c.st})\n${toText(c.f)}\nKey: ${toText(c.a)}\n${toText(c.b)}${minhText(c)}`;
   async function copy(text, done) {
@@ -444,10 +450,7 @@
     closed.clear();
     $("backAll").setAttribute("aria-pressed", String(on));
     $("setBack").checked = on;
-    document.querySelectorAll(".card").forEach((el) => {
-      el.classList.toggle("open", on);
-      el.querySelector(".back").hidden = !on;
-    });
+    document.querySelectorAll(".card").forEach((el) => mark(el, on));
     if (on) near.forEach(fill);
   }
   $("backAll").addEventListener("click", () => setShowAll(!showAll));
@@ -478,8 +481,38 @@
   $("gear").addEventListener("click", () => $("settings").showModal());
   $("sizeDown").addEventListener("click", () => { textSize = Math.max(12, textSize - 1); store.set("size", textSize); applySize(); });
   $("sizeUp").addEventListener("click", () => { textSize = Math.min(22, textSize + 1); store.set("size", textSize); applySize(); });
-  function applyGaps() { document.body.classList.toggle("gaps", hideGaps); }
+  function applyGaps() {
+    document.body.classList.toggle("gaps", hideGaps);
+    $("setGaps").disabled = !showMinh;
+  }
   $("setGaps").addEventListener("change", (ev) => { hideGaps = ev.target.checked; store.set("gaps", hideGaps); applyGaps(); });
+
+  // ---------- extras that are not on paper (Settings) ----------
+  // Build the backs again with or without them, and keep the card at the top of the screen where it is.
+  function redrawBacks() {
+    const top = headBottom();
+    const at = [...(book.hidden ? results : book).querySelectorAll(".card")].find((el) => el.getBoundingClientRect().bottom > top + 4);
+    const y = at && at.getBoundingClientRect().top;
+    document.querySelectorAll(".card").forEach((el) => {
+      const back = el.querySelector(".back");
+      if (!back.firstChild) return;
+      back.innerHTML = "";
+      fill(el);
+    });
+    if (at) scrollBy(0, at.getBoundingClientRect().top - y);
+  }
+  $("setMinh").addEventListener("change", (ev) => {
+    showMinh = ev.target.checked;
+    store.set("minh", showMinh);
+    index = window.GramSearch.createIndex(D, { stories: showMinh });
+    applyGaps();
+    redrawBacks();
+  });
+  $("setLinks").addEventListener("change", (ev) => {
+    showLinks = ev.target.checked;
+    store.set("links", showLinks);
+    redrawBacks();
+  });
 
   // ---------- filter by Phrases (Settings) ----------
   const paperOk = (c) => extra || c.p === 1;
@@ -532,6 +565,8 @@
   applySize();
   applyGaps();
   $("setGaps").checked = hideGaps;
+  $("setMinh").checked = showMinh;
+  $("setLinks").checked = showLinks;
   $("setExtra").checked = extra;
   $("backAll").setAttribute("aria-pressed", String(showAll));
   $("setBack").checked = showAll;
